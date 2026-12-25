@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#641B24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Acta">
+<meta name="format-detection" content="telephone=no">
+<title>Acta de torneo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/torneo.css">
+</head>
+<body>
+<nav class="noprint app-header">
+  <div class="ah-inner">
+    <span class="ah-brand">Acta <em>TORNEO</em></span>
+    <div class="ah-tabs">
+      <button data-a="tab" data-v="prep">Equipos</button>
+      <button data-a="tab" data-v="match">Partido</button>
+      <button data-a="tab" data-v="acta">Acta final</button>
+      <button data-a="tab" data-v="hist">Historial</button>
+    </div>
+    <div class="ah-right">
+      <button data-a="nuevo">+ Nuevo partido</button>
+    </div>
+  </div>
+</nav>
+<section id="v-prep" class="tab"></section>
+<section id="v-match" class="tab"></section>
+<section id="v-acta" class="tab"></section>
+<section id="v-hist" class="tab"></section>
+
+<dialog id="clk-dialog" style="max-width:460px;width:92%;background:#111827;border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:22px;color:#fff;box-shadow:0 25px 60px rgba(0,0,0,0.85);overflow-y:auto">
+  <h3 style="margin-top:0;margin-bottom:12px;display:flex;align-items:center;gap:8px">⏱ Ajustar Tiempo</h3>
+  <div class="clk-inputs-row">
+    <div class="clk-field">
+      <label for="clk-min">Minutos</label>
+      <input id="clk-min" class="clk-num-input" type="number" inputmode="numeric" min="0" max="99" value="10">
+    </div>
+    <div class="clk-sep">:</div>
+    <div class="clk-field">
+      <label for="clk-sec">Segundos</label>
+      <input id="clk-sec" class="clk-num-input" type="number" inputmode="numeric" min="0" max="59" value="0">
+    </div>
+  </div>
+  <div class="clk-steps-grid">
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="-60">-1m</button>
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="-10">-10s</button>
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="-1">-1s</button>
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="1">+1s</button>
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="10">+10s</button>
+    <button type="button" class="clk-step-btn" data-a="clk-step" data-v="60">+1m</button>
+  </div>
+  <div style="font-size:11px;font-weight:800;color:var(--fg-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Tiempos rápidos</div>
+  <div class="clk-presets-grid">
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="20" data-s="0">20:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="15" data-s="0">15:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="12" data-s="0">12:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="10" data-s="0">10:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="8" data-s="0">08:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="5" data-s="0">05:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="2" data-s="0">02:00</button>
+    <button type="button" class="clk-preset-btn" data-a="clk-preset" data-m="1" data-s="0">01:00</button>
+  </div>
+  <div class="clk-dur-box">
+    <div style="font-size:11px;font-weight:800;color:var(--fg-muted);text-transform:uppercase;letter-spacing:0.06em">Duración por defecto de los periodos</div>
+    <div class="clk-dur-row">
+      <label class="clk-dur-field"><span>Cuarto (min)</span><input id="clk-qmin" class="clk-dur-input" type="number" inputmode="numeric" min="1" max="99" value="10"></label>
+      <label class="clk-dur-field"><span>Prórroga (min)</span><input id="clk-otmin" class="clk-dur-input" type="number" inputmode="numeric" min="1" max="60" value="5"></label>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:10px">
+    <button type="button" data-a="clk-cancel" style="background:#334155;color:#fff;min-height:40px;padding:8px 18px;border-radius:10px;font-weight:700">Cancelar</button>
+    <button type="button" data-a="clk-confirm" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;min-height:40px;padding:8px 20px;border-radius:10px;font-weight:800;border:0">✓ Aplicar tiempo</button>
+  </div>
+</dialog>
+<dialog id="to-dialog" style="max-width:440px;width:92%;background:linear-gradient(145deg,#0f172a,#090d16);border:2px solid rgba(249,115,22,0.4);border-radius:24px;padding:24px;color:#fff;box-shadow:0 25px 70px rgba(0,0,0,0.9);text-align:center">
+  <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#f97316;margin-bottom:6px">⏱ TIEMPO MUERTO FIBA</div>
+  <h2 id="to-team-name" style="margin:0 0 16px;font-size:1.4em">Equipo</h2>
+  
+  <div style="position:relative;width:150px;height:150px;margin:0 auto 16px;display:grid;place-items:center">
+    <svg style="position:absolute;inset:0;transform:rotate(-90deg)" width="150" height="150">
+      <circle cx="75" cy="75" r="65" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none"/>
+      <circle id="to-ring" cx="75" cy="75" r="65" stroke="#f97316" stroke-width="8" stroke-linecap="round" stroke-dasharray="408.4" stroke-dashoffset="0" fill="none" style="transition:stroke-dashoffset 0.25s linear"/>
+    </svg>
+    <div style="text-align:center;position:relative;z-index:1">
+      <div id="to-num" style="font-family:var(--font-mono);font-size:52px;font-weight:900;line-height:1;color:#fff">60</div>
+      <div id="to-status-text" style="font-size:11px;font-weight:700;color:var(--fg-muted);margin-top:4px">segundos</div>
+    </div>
+  </div>
+
+  <div id="to-alert-box" style="font-size:13px;font-weight:800;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:16px;color:#94a3b8">
+    Tiempo de banquillo
+  </div>
+
+  <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px">
+    <button id="to-btn-pause" data-a="to-pause" style="background:#334155;color:#fff;min-height:36px;padding:6px 14px;border-radius:10px;font-size:12px;font-weight:700">⏸ Pausar</button>
+    <button data-a="to-adj" data-v="10" style="background:rgba(255,255,255,0.08);color:#fff;min-height:36px;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700">+10s</button>
+    <button data-a="to-adj" data-v="-10" style="background:rgba(255,255,255,0.08);color:#fff;min-height:36px;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700">-10s</button>
+  </div>
+
+  <div style="display:flex;justify-content:center">
+    <button data-a="to-close" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;min-height:44px;padding:8px 24px;border-radius:12px;font-weight:800;font-size:14px;border:0;box-shadow:0 4px 16px rgba(16,185,129,0.4)">
+      ▶ Reanudar partido
+    </button>
+  </div>
+</dialog>
+<dialog id="menu" class="dg">
+  <h3>Menú del partido</h3>
+  <button data-a="adj">⏱ Ajustar tiempo</button>
+  <button data-a="next" id="menu-next"></button>
+  <button data-a="canastas">⇄ Cambiar lado de ataque</button>
+  <button data-a="tab" data-v="prep">👥 Equipos y jugadores</button>
+  <button data-a="tab" data-v="hist">🗂 Historial de partidos</button>
+  <button data-a="finish" class="fin">🏁 Finalizar partido</button>
+  <button data-a="menu-x" class="no">Volver al partido</button>
+</dialog>
+<dialog id="log" class="dg" aria-label="Registro de jugadas"></dialog>
+<dialog id="fin" class="dg">
+  <h3 id="fin-t"></h3>
+  <p id="fin-p"></p>
+  <button data-a="prorroga" id="fin-pr"></button>
+  <button data-a="fin-cerrar" class="fin">🔒 Cerrar acta y generar PDF</button>
+  <button data-a="finish">📝 Revisar el acta antes de cerrar</button>
+  <button data-a="fin-no" class="no">Volver al partido</button>
+</dialog>
+<dialog id="salto" class="dg">
+  <h3>¿Quién ha ganado el salto?</h3>
+  <p>La flecha se pondrá para el otro equipo, que tendrá el próximo saque.</p>
+  <button data-a="salto" data-t="0" id="salto-0"></button>
+  <button data-a="salto" data-t="1" id="salto-1"></button>
+  <button data-a="salto-no" class="no">Cancelar</button>
+</dialog>
+<dialog id="lados" class="dg">
+  <h3>¿Qué parte está al revés?</h3>
+  <p id="lados-p"></p>
+  <button data-a="lados-ok" data-i="0" id="lados-0"></button>
+  <button data-a="lados-ok" data-i="1" id="lados-1"></button>
+  <button data-a="lados-no" class="no">Cancelar</button>
+</dialog>
+<dialog id="ask" class="dg">
+  <h3 id="ask-t"></h3>
+  <p id="ask-p"></p>
+  <button data-a="ask-ok" id="ask-ok"></button>
+  <button data-a="ask-no" class="no">Cancelar</button>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+<script src="js/registro.js"></script>
+<script src="js/copias.js"></script>
+</body>
+</html>
