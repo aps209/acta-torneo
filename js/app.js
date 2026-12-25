@@ -201,7 +201,8 @@ function valorTiro(x, y, t, per) {
   return (dx < 299 ? dy >= 660 : Math.hypot(dx - 157.5, dy) >= 675) ? 3 : 2;
 }
 function metros(x, y, t, per) { const [dx, dy] = alAro(x, y, t, per); return (Math.hypot(dx - 157.5, dy) / 100).toFixed(1).replace('.', ',') + ' m'; }
-const MEDIA = `<path d="M0 505H580V995H0"class="zona"/><circle cx="580" cy="750" r="180"/><path d="M0 90H299A675 675 0 0 1 299 1410H0"/>
+// La zona se pinta del color del equipo que ataca esa canasta
+const MEDIA = color => `<path d="M0 505H580V995H0" class="zona" style="fill:${color}"/><circle cx="580" cy="750" r="180"/><path d="M0 90H299A675 675 0 0 1 299 1410H0"/>
   <path d="M157.5 625A125 125 0 0 1 157.5 875M120 660V840"/><circle cx="157.5" cy="750" r="23" class="aro"/>`;
 // Los tiros ya anotados no se dibujan (están en Jugadas); solo se ve el punto del tiro que se está apuntando
 function pistaSVG() {
@@ -209,10 +210,11 @@ function pistaSVG() {
   return lienzo('pista', modo && modo.k != 'tiro' ? 'off' : '', punto, S.period);
 }
 function lienzo(id, clase, dentro, per) {
-  const rotulo = der => { const t = [0, 1].find(t => atacaDcha(t, per) == der), n = tname(t); return `<text class="ataca" x="${der ? 2770 : 30}" y="1470" style="fill:${S.teams[t].color};text-anchor:${der ? 'end' : 'start'}">${der ? '' : '◀ '}${esc(n.length > 18 ? n.slice(0, 17) + '…' : n)}${der ? ' ▶' : ''}</text>`; };
+  const ataca = der => [0, 1].find(t => atacaDcha(t, per) == der);
+  const rotulo = der => { const t = ataca(der), n = tname(t); return `<text class="ataca" x="${der ? 2770 : 30}" y="1470" style="fill:${S.teams[t].color};text-anchor:${der ? 'end' : 'start'}">${der ? '' : '◀ '}${esc(n.length > 18 ? n.slice(0, 17) + '…' : n)}${der ? ' ▶' : ''}</text>`; };
   return `<svg id="${id}" class="cancha ${clase}" viewBox="-30 -30 2860 1560" role="img" aria-label="Pista: toca desde dónde se tira">
     <rect x="-30" y="-30" width="2860" height="1560" class="suelo"/>
-    <g class="lineas"><rect x="0" y="0" width="2800" height="1500"/><path d="M1400 0V1500"/><circle cx="1400" cy="750" r="180"/>${MEDIA}<g transform="matrix(-1 0 0 1 2800 0)">${MEDIA}</g></g>
+    <g class="lineas"><rect x="0" y="0" width="2800" height="1500"/><path d="M1400 0V1500"/><circle cx="1400" cy="750" r="180"/>${MEDIA(S.teams[ataca(false)].color)}<g transform="matrix(-1 0 0 1 2800 0)">${MEDIA(S.teams[ataca(true)].color)}</g></g>
     ${rotulo(false)}${rotulo(true)}${dentro}</svg>`;
 }
 function puntoEn(id, ev) {

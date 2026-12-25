@@ -75,7 +75,7 @@ body.in-match #toast { top: 4.6rem; bottom: auto; font-size: 1.05rem; }
 .cancha.off { opacity: .45; cursor: default; }
 .suelo { fill: #e7bf87; }
 .lineas { fill: none; stroke: #fff; stroke-width: 9; }
-.lineas .zona { fill: rgba(100,27,36,.28); }
+.lineas .zona { fill: #641B24; fill-opacity: .7; }
 .lineas .aro { stroke: #c2410c; stroke-width: 10; }
 .cancha .mk { stroke: #fff; stroke-width: 7; }
 .cancha text { font: 700 46px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }

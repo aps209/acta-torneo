@@ -1,7 +1,7 @@
 // Guarda toda la aplicación para usarla sin conexión.
 // IMPORTANTE: al cambiar cualquier archivo hay que subir VERSION; las tablets
 // se actualizan al cerrar la aplicación y volver a abrirla con internet.
-const VERSION = 'acta-11';
+const VERSION = 'acta-12';
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'css/base.css', 'css/tema.css', 'css/torneo.css', 'js/app.js', 'js/registro.js', 'js/copias.js', 'js/pdf.js',
   'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js', 'fonts/BebasNeue-Regular.woff2',
