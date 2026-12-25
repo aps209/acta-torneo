@@ -45,7 +45,7 @@ function migrar(s) {
 }
 let S = cargar(), tab = localStorage.getItem(KEY_TAB) || 'prep';
 let timer = null, last = 0, avisoGuardado = false;
-// Acción en curso en la pista: {k:'tiro',x,y,v,t,p} · {k:'falta',t,p} · {k:'tl',g,n,rival,t,p} · {k:'cambio',t,p}
+// Acción en curso en la pista: {k:'tiro',x,y,v,t,p} · {k:'falta',t,p} · {k:'tl',g,n,rival,t,p} (los cambios van en su propia ventana)
 let modo = null;
 
 function save() {
@@ -279,9 +279,9 @@ const A = {
   cancelar() { modo = null; render(); },
   jugador(d) {
     const t = +d.t, p = d.p, st = derive()[t].st[p], out = st && fouledOut(st);
-    if (!modo) { if (out) { modo = { k: 'cambio', t, p }; return render(); } return toast('Toca antes la pista, Falta, Tiros libres o Cambio'); }
+    if (!modo) { if (out) return abrirCambios(t, p); return toast('Toca antes la pista, Falta, Tiros libres o Cambio'); }
     if (p == 'coach' && modo.k != 'falta') return;
-    if (out && modo.k != 'cambio') return toast('⛔ Eliminado: haz el cambio');
+    if (out) return toast('⛔ Eliminado: haz el cambio');
     if (modo.k == 'tl' && modo.rival != null && t != modo.rival) return toast('Tira ' + tname(modo.rival));
     if (modo.k == 'tl' && tirosDe(modo.g).length) return;
     modo.t = t; modo.p = p; render();
@@ -310,8 +310,15 @@ const A = {
       if (!modo) toast(`Tiros libres: ${tirosDe(m.g).filter(x => x.type == 'PT').length} de ${m.n}`);
     }
   },
-  cambio() { modo = { k: 'cambio' }; render(); },
-  entra(d) { const m = modo; modo = { k: 'cambio' }; add('SUB', m.t, d.p, m.p); },
+  cambio() { abrirCambios(); },
+  'cb-j'(d) { const l = cb[d.l][+d.t], i = l.indexOf(d.p); i >= 0 ? l.splice(i, 1) : l.push(d.p); pintarCambios(); },
+  'cb-no'() { cerrar('#cambios'); },
+  'cb-ok'() {
+    if ([0, 1].some(t => cb.sale[t].length != cb.entra[t].length)) return; // nunca menos de 5 en pista
+    const lote = uid(), n = cb.sale[0].length + cb.sale[1].length;
+    [0, 1].forEach(t => cb.sale[t].forEach((v, i) => S.events.push({ id: uid(), type: 'SUB', t, p: cb.entra[t][i], v, per: S.period, clk: S.clock, cb: lote })));
+    cerrar('#cambios'); save(); render(); toast(`⇄ ${n} cambio${n > 1 ? 's' : ''} hecho${n > 1 ? 's' : ''}`);
+  },
   to(d) {
     const t = +d.t;
     if (toUsed(derive()[t], S.period) >= toMax(S.period)) return toast('No le quedan tiempos muertos a ' + tname(t));
@@ -324,7 +331,9 @@ const A = {
   undo() {
     if (modo) return A.cancelar();
     const e = S.events.filter(x => !x.void).pop(); if (!e) return toast('No hay nada que deshacer');
-    e.void = true; save(); render();
+    const lote = e.cb ? S.events.filter(x => !x.void && x.cb == e.cb) : [e]; // los cambios hechos a la vez se deshacen juntos
+    lote.forEach(x => x.void = true); save(); render();
+    if (lote.length > 1) return toast(`↶ Deshechos ${lote.length} cambios`);
     const quien = S.teams[e.t].players.find(p => p.id == e.p), libre = e.v == 1 ? 'tiro libre' : 'tiro de ' + e.v;
     toast('↶ Deshecho: ' + ({ PT: libre + ' anotado', MISS: libre + ' fallado', FOUL: 'falta', TO: 'tiempo muerto', SUB: 'cambio' })[e.type] + ' · ' + (quien ? '#' + quien.n + ' ' : '') + tname(e.t));
   },
@@ -476,7 +485,7 @@ function accionesHTML() {
   const f = pendiente(), k = modo && modo.k;
   return `<button class="ac falta ${k == 'falta' ? 'act' : ''}" data-a="falta"><i>🚩</i>Falta</button>
     <button class="ac tl ${f ? 'pend' : ''} ${k == 'tl' ? 'act' : ''}" data-a="tl"><i>🎯</i>Tiros libres${f ? `<em>${f.tiros - tirosDe(f.id).length}</em>` : ''}</button>
-    <button class="ac ${k == 'cambio' ? 'act' : ''}" data-a="cambio"><i>⇄</i>Cambio</button>
+    <button class="ac" data-a="cambio"><i>⇄</i>Cambio</button>
     <button class="ac" data-a="undo"><i>↶</i>Deshacer</button>
     <button class="ac" data-a="log"><i>📋</i>Jugadas</button>`;
 }
@@ -507,9 +516,37 @@ function pasoHTML(D) {
       return `<div class="pn-tl"><small>Tiro ${i + 1}</small><button class="pn-b dentro ${on(true)}" data-a="tl-r" data-i="${i}" data-r="1">✓ Dentro</button><button class="pn-b fuera ${on(false)}" data-a="tl-r" data-i="${i}" data-r="0">✕ Fuera</button></div>`;
     }).join('')}</div>`;
   }
-  if (!modo.p) return cab('⇄ ¿Quién sale?', 'Listo');
-  const banq = D[modo.t].R.filter(p => !D[modo.t].on.includes(p.id));
-  return cab(`⇄ Sale ${quien()}. ¿Quién entra?`) + `<div class="pn-fila banq">${banq.map(p => { const st = D[modo.t].st[p.id], out = fouledOut(st); return `<button class="pn-b" data-a="entra" data-p="${p.id}" ${out ? 'disabled' : ''}><b>${esc(p.n)}</b> ${esc(pname(p))}<small>${out || nf(st) + ' faltas'}</small></button>`; }).join('') || '<p class="pn-guia">No hay nadie en el banquillo</p>'}</div>`;
+  return '';
+}
+
+// ===== Cambios: ventana con los dos equipos. Se tocan los que salen y los que entran y se hacen todos a la vez.
+// En cada equipo tienen que salir tantos como entran, para que nunca queden menos de 5 en pista.
+let cb = null; // { sale: [ids equipo 0, ids equipo 1], entra: [...] } en el orden en que se tocan: el 1º que sale con el 1º que entra
+function abrirCambios(t, p) {
+  if (modo) { modo = null; render(); }
+  cb = { sale: [[], []], entra: [[], []] };
+  if (t != null) cb.sale[t].push(p); // jugador eliminado: ya marcado para salir
+  pintarCambios(); abrir('#cambios');
+}
+function pintarCambios() {
+  const D = derive(), s = t => cb.sale[t].length, e = t => cb.entra[t].length;
+  const ficha = (t, p, lado) => {
+    const st = D[t].st[p.id], out = fouledOut(st), on = cb[lado][t].includes(p.id), f = nf(st);
+    return `<button class="cb-j ${on ? lado : ''}" data-a="cb-j" data-t="${t}" data-p="${p.id}" data-l="${lado}" aria-pressed="${on}" ${lado == 'entra' && out ? 'disabled' : ''}>
+      <b class="dor">${esc(p.n)}</b><span>${esc(pname(p))}<small>${on ? `<em>${lado == 'sale' ? '↓ Sale' : '↑ Entra'}</em>` : ''}${out ? '⛔ ' + out : f + (f == 1 ? ' falta' : ' faltas')}</small></span></button>`;
+  };
+  const equipo = t => {
+    const d = D[t], banq = d.R.filter(p => !d.on.includes(p.id));
+    return `<section class="cb-eq" style="${vars(t)}"><h4>${esc(tname(t))}<span class="cb-cuenta ${s(t) != e(t) ? 'mal' : ''}">Salen ${s(t)} · Entran ${e(t)}</span></h4>
+      <h5>En pista · toca los que salen</h5><div class="cb-lista">${d.on.map(id => d.R.find(x => x.id == id)).filter(Boolean).map(p => ficha(t, p, 'sale')).join('')}</div>
+      <h5>Banquillo · toca los que entran</h5><div class="cb-lista">${banq.map(p => ficha(t, p, 'entra')).join('') || '<p class="cb-nada">No hay nadie en el banquillo</p>'}</div></section>`;
+  };
+  const mal = [0, 1].filter(t => s(t) != e(t)), n = s(0) + s(1);
+  const falta = t => { const k = Math.abs(s(t) - e(t)), pl = k > 1; return `${esc(tname(t))}: falta${pl ? 'n' : ''} ${k} que ${s(t) > e(t) ? (pl ? 'entren' : 'entre') : (pl ? 'salgan' : 'salga')}`; };
+  const aviso = mal.length ? mal.map(falta).join(' · ') + '. Siempre tiene que haber 5 en pista.' : n ? `${n} cambio${n > 1 ? 's' : ''} preparado${n > 1 ? 's' : ''}` : 'Toca los que salen y los que entran, de uno o de los dos equipos';
+  $('#cambios').innerHTML = `<div class="cb-cab"><h3>⇄ Cambios</h3><button data-a="cb-no">✕ Cancelar</button></div>
+    <div class="cb-eqs">${equipo(0)}${equipo(1)}</div>
+    <div class="cb-pie"><p class="${mal.length ? 'mal' : ''}">${aviso}</p><button class="ok" data-a="cb-ok" ${mal.length || !n ? 'disabled' : ''}>✓ Hacer ${n > 1 ? 'los cambios' : 'el cambio'}</button></div>`;
 }
 
 function renderMatch() {
@@ -524,7 +561,7 @@ function renderMatch() {
       <div class="qt-j">${d.on.map(id => {
         const p = d.R.find(x => x.id == id); if (!p) return '';
         const s = d.st[id], out = fouledOut(s), n = nf(s);
-        return `<button class="jg ${out ? 'out' : n == 4 ? 'warn' : ''} ${activo && (!out || modo.k == 'cambio') ? 'elige' : ''} ${modo && modo.p == id ? 'sel' : ''}" data-a="jugador" data-t="${t}" data-p="${id}">
+        return `<button class="jg ${out ? 'out' : n == 4 ? 'warn' : ''} ${activo && !out ? 'elige' : ''} ${modo && modo.p == id ? 'sel' : ''}" data-a="jugador" data-t="${t}" data-p="${id}">
           <span class="jg-n"><b>${esc(p.n)}</b><span class="jg-f" aria-label="${n} faltas">${[0, 1, 2, 3, 4].map(i => `<i class="${s.seq[i] ? 'f' + s.seq[i].v : ''}">${s.seq[i] ? codigo(s.seq[i]) : ''}</i>`).join('')}</span></span>
           <span class="jg-nom">${esc(pname(p))}${out ? `<small>⛔ ${out}</small>` : ''}</span><span class="jg-p">${s.pts}</span></button>`;
       }).join('')}</div>
@@ -627,7 +664,7 @@ addEventListener('storage', e => {
   const limpio = t => t.replace(/"guardado":\d+/, '');
   if (limpio(e.newValue) == limpio(JSON.stringify(S))) return; // al recargar llega el último guardado de la página anterior
   if (!arrancado) { S = cargar(); return; }
-  clearInterval(timer); timer = null; modo = null; ['#log', '#ask', '#fin', '#salto', '#lados', '#menu'].forEach(cerrar); S = cargar(); render(); });
+  clearInterval(timer); timer = null; modo = null; ['#log', '#ask', '#fin', '#salto', '#lados', '#menu', '#cambios'].forEach(cerrar); S = cargar(); render(); });
 
 // Modo noche: lo elige cada tablet; mientras no se elija, sigue al modo oscuro del sistema.
 // La clase se pone ya en el <head> de index.html para que no haya destello al abrir.

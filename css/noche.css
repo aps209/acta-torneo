@@ -116,6 +116,15 @@ html.noche .log-f > i.mal { color: var(--n-rojo); }
 html.noche .log-t > span { color: var(--n-txt2); }
 html.noche .log-m { color: var(--n-marca); }
 
+/* ===== Cambios ===== */
+html.noche .cb-cuenta { background: var(--n-sub); color: var(--n-txt2); }
+html.noche .cb-cuenta.mal { background: #3b1518; color: #fca5a5; }
+html.noche .cb-eq h5, html.noche .cb-j small, html.noche .cb-nada { color: var(--n-mute); }
+html.noche #cambios .cb-j.sale { background: #3b1518; }
+html.noche #cambios .cb-j.entra { background: #0f2f24; }
+html.noche #cambios .cb-pie p { color: var(--n-txt2); }
+html.noche #cambios .cb-pie p.mal { color: var(--n-rojo); }
+
 /* ===== Historial ===== */
 html.noche .hi { background: var(--n-card); border-color: var(--n-borde); }
 html.noche .hi.aqui { border-color: #3b82f6; }
