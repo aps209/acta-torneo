@@ -690,6 +690,9 @@ body.nav-hidden nav.app-header { display: none !important; }
   font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem);
   letter-spacing: .04em; color: #641B24; line-height: .95; margin: 0;
 }
+.af-fase { font-family: var(--font-display); font-size: 1.6rem; color: #641B24; }
+.af-obs-t { font-family: var(--font-display); font-size: 1.4rem; color: #641B24; margin: 0 0 .6rem; }
+.af-prog-table tr.af-fper td { background: #f8fafc; }
 .af-league-tag { font-size: .88rem; font-weight: 700; color: #64748b; margin-top: .3rem; }
 .af-meta-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem 1.2rem;

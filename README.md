@@ -73,6 +73,7 @@ docker run --rm -p 8000:80 acta-torneo
 - `js/copias.js`: historial, copias de seguridad y arranque
 - `js/pdf.js`: acta en PDF
 - `sw.js`: funcionamiento sin conexión
+- `css/noche.css`: modo noche (botón 🌙; si no se elige, sigue al modo oscuro del sistema)
 - `Dockerfile` y `nginx.conf`: contenedor para Coolify u otro servidor con Docker
 
 Incluye [jsPDF](https://github.com/parallax/jsPDF) y [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable) (licencia MIT, en `vendor/`) y la fuente Bebas Neue (licencia OFL, en `fonts/OFL.txt`).

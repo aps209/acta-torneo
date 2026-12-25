@@ -241,7 +241,7 @@ function ponerEquiposPrueba() {
 }
 
 // Con el acta cerrada solo se puede consultar, exportar o empezar otro partido
-const CON_ACTA_CERRADA = new Set(['pdf', 'compartir', 'nuevo', 'ask-ok', 'ask-no', 'tab', 'hist-abrir', 'hist-pdf', 'hist-borrar']);
+const CON_ACTA_CERRADA = new Set(['pdf', 'compartir', 'nuevo', 'ask-ok', 'ask-no', 'tab', 'hist-abrir', 'hist-pdf', 'hist-borrar', 'tema']);
 const A = {
   tab(d) {
     cerrar('#menu');
@@ -349,6 +349,7 @@ const A = {
   'lados-no'() { cerrar('#lados'); },
   menu() { $('#menu-next').textContent = S.period < 4 ? '⏭ Siguiente cuarto' : empate() ? '⏭ Prórroga o final' : '⏭ Terminar el partido'; abrir('#menu'); },
   'menu-x'() { cerrar('#menu'); },
+  tema() { ponerTema(!noche()); },
   'ask-ok'() { const f = alAceptar; alAceptar = null; cerrar('#ask'); if (f) f(); },
   'ask-no'() { cerrar('#ask'); },
   next() {
@@ -565,7 +566,7 @@ function renderActa() {
   $('#v-acta').innerHTML = `<div class="af-view">
     <div class="af-bar"><span class="af-status ${S.locked ? 'locked' : 'open'}">${S.locked ? '🔒 Acta cerrada' : '📝 Revisa antes de cerrar'}</span>
       <div class="af-actions">${S.locked ? '' : '<button class="lx-btn ghost" data-a="tab" data-v="match">◀ Volver al partido</button><button class="lx-btn ghost" data-a="log">📋 Corregir jugadas</button><button class="lx-btn cierre" data-a="cerrar">🔒 Cerrar acta y generar PDF</button>'}${S.locked ? `<button class="lx-btn" data-a="pdf">${IOS && puedeCompartir() ? '📤 Guardar o compartir PDF' : '⬇ Descargar PDF'}</button>${!IOS && puedeCompartir() ? '<button class="lx-btn ghost" data-a="compartir">📤 Compartir</button>' : ''}` : ''}</div></div>
-    <div class="af-card af-head-banner"><div class="af-head-top"><h1 class="af-title">${esc(S.torneo || 'Acta de partido')}</h1>${S.fase ? `<div style="font-family:var(--font-display);font-size:1.6rem;color:#641B24">${esc(S.fase)}</div>` : ''}</div>
+    <div class="af-card af-head-banner"><div class="af-head-top"><h1 class="af-title">${esc(S.torneo || 'Acta de partido')}</h1>${S.fase ? `<div class="af-fase">${esc(S.fase)}</div>` : ''}</div>
       <div class="af-meta-grid">${meta.map(([k, v]) => `<div class="af-meta-item">${k}: <b>${esc(v)}</b></div>`).join('')}</div></div>
     <div class="af-card af-score-card">
       <div class="af-board"><div class="af-team">${badge(0)}<div class="af-team-info"><span class="side">Local</span><span class="name">${esc(tname(0))}</span></div></div>
@@ -573,9 +574,9 @@ function renderActa() {
         <div class="af-team away">${badge(1)}<div class="af-team-info"><span class="side">Visitante</span><span class="name">${esc(tname(1))}</span></div></div></div>
       <div class="af-table-wrap"><table class="af-prog-table"><thead><tr><th style="text-align:left">Equipo</th>${ps.map(p => `<th>${perName(p)}</th>`).join('')}<th>Total</th><th>Faltas</th><th>TL</th></tr></thead><tbody>
         ${[0, 1].map(t => `<tr><td class="team-cell">${esc(tname(t))}</td>${ps.map(p => `<td>${D[t].per[p] || 0}</td>`).join('')}<td><b>${D[t].score}</b></td><td>${Object.values(D[t].fper).reduce((a, b) => a + b, 0)}</td><td>${tl(D[t])}</td></tr>`).join('')}
-        <tr style="background:#f8fafc"><td class="team-cell">Faltas por periodo</td>${ps.map(p => `<td>${D[0].fper[p] || 0} / ${D[1].fper[p] || 0}</td>`).join('')}<td></td><td></td><td></td></tr></tbody></table></div></div>
+        <tr class="af-fper"><td class="team-cell">Faltas por periodo</td>${ps.map(p => `<td>${D[0].fper[p] || 0} / ${D[1].fper[p] || 0}</td>`).join('')}<td></td><td></td><td></td></tr></tbody></table></div></div>
     <div class="af-grid-2cols">${ficha(0)}${ficha(1)}</div>
-    <div class="af-card"><h3 style="font-family:var(--font-display);font-size:1.4rem;color:#641B24;margin:0 0 .6rem">Observaciones</h3>
+    <div class="af-card"><h3 class="af-obs-t">Observaciones</h3>
       ${S.locked ? `<p class="tp-obs">${esc(S.obs.trim()) || 'Sin observaciones.'}</p>` : `<textarea class="af-obs-area" data-g="obs" rows="3" placeholder="Incidencias, lesiones, protestas… (después de cerrar el acta no se podrá escribir)">${esc(S.obs)}</textarea>`}</div></div>`;
 }
 
@@ -627,6 +628,23 @@ addEventListener('storage', e => {
   if (limpio(e.newValue) == limpio(JSON.stringify(S))) return; // al recargar llega el último guardado de la página anterior
   if (!arrancado) { S = cargar(); return; }
   clearInterval(timer); timer = null; modo = null; ['#log', '#ask', '#fin', '#salto', '#lados', '#menu'].forEach(cerrar); S = cargar(); render(); });
+
+// Modo noche: lo elige cada tablet; mientras no se elija, sigue al modo oscuro del sistema.
+// La clase se pone ya en el <head> de index.html para que no haya destello al abrir.
+const KEY_TEMA = 'acta_torneo:tema', oscuroSistema = matchMedia('(prefers-color-scheme: dark)');
+const noche = () => document.documentElement.classList.contains('noche');
+function pintarTema() {
+  const n = noche();
+  $$('.tema-b').forEach(b => b.textContent = n ? '☀️' : '🌙');
+  $$('.tema-m').forEach(b => b.textContent = n ? '☀️ Modo día' : '🌙 Modo noche');
+}
+function ponerTema(n, elegido = true) {
+  document.documentElement.classList.toggle('noche', n);
+  if (elegido) try { localStorage.setItem(KEY_TEMA, n ? 'noche' : 'dia'); } catch {}
+  pintarTema();
+}
+oscuroSistema.addEventListener('change', e => { let t = null; try { t = localStorage.getItem(KEY_TEMA); } catch {} if (!t) ponerTema(e.matches, false); });
+pintarTema();
 
 // Pantalla siempre encendida durante el partido
 let bloqueo = null;

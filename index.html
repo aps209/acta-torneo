@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/torneo.css">
+<link rel="stylesheet" href="css/noche.css">
+<script>/* Modo noche antes de pintar, para que no se vea un destello claro */ try { var t = localStorage.getItem('acta_torneo:tema'); if (t == 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('noche'); } catch (e) {}</script>
 </head>
 <body>
 <nav class="noprint app-header">
@@ -28,6 +30,7 @@
       <button data-a="tab" data-v="hist">Historial</button>
     </div>
     <div class="ah-right">
+      <button data-a="tema" class="tema-b" aria-label="Cambiar entre modo día y modo noche">🌙</button>
       <button data-a="nuevo">+ Nuevo partido</button>
     </div>
   </div>
@@ -119,6 +122,7 @@
   <button data-a="canastas">⇄ Cambiar lado de ataque</button>
   <button data-a="tab" data-v="prep">👥 Equipos y jugadores</button>
   <button data-a="tab" data-v="hist">🗂 Historial de partidos</button>
+  <button data-a="tema" class="tema-m">🌙 Modo noche</button>
   <button data-a="finish" class="fin">🏁 Finalizar partido</button>
   <button data-a="menu-x" class="no">Volver al partido</button>
 </dialog>

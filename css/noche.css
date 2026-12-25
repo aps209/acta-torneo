@@ -1,0 +1,160 @@
+/* ===== Modo noche =====
+   Se activa con la clase "noche" en <html> (botón 🌙 de la cabecera o del menú del partido;
+   si no se ha elegido, sigue al modo oscuro del sistema). Solo en pantalla: al imprimir el acta sale clara.
+   Los colores de los equipos, la pista y los botones de color (falta, tiros libres, verdes) no cambian. */
+@media screen {
+html.noche {
+  color-scheme: dark;
+  --n-bg: #0d1117;
+  --n-card: #161b22;
+  --n-sub: #1f2630;
+  --n-hover: #273040;
+  --n-borde: #30394a;
+  --n-borde-f: #4a5568;
+  --n-txt: #e6edf3;
+  --n-txt2: #c9d1d9;
+  --n-mute: #8b949e;
+  --n-marca: #f0a3ae; /* sustituye al granate cuando es texto */
+  --n-rojo: #f87171;
+  --n-verde: #34d399;
+  --n-ambar: #fbbf24;
+}
+html.noche, html.noche body, html.noche #v-prep.on, html.noche #v-stats.on {
+  --bg: var(--n-bg); --bg-subtle: var(--n-sub); --fg: var(--n-txt); --fg-muted: var(--n-mute);
+  --card: var(--n-card); --card-border: var(--n-borde); --card-hover: var(--n-sub);
+  --btn: var(--n-sub); --btn-hover: var(--n-hover); --line: var(--n-borde);
+}
+html.noche body { background: var(--n-bg) !important; color: var(--n-txt); }
+html.noche #v-prep.on, html.noche #v-stats.on { color: var(--n-txt) !important; }
+html.noche #v-acta.tab.on { background: var(--n-bg) !important; color: var(--n-txt) !important; }
+html.noche ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
+html.noche ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.32); }
+
+/* Colores de equipo muy oscuros (negro, marino…): contorno claro para que no desaparezcan en el fondo */
+html.noche .jg-n b, html.noche .af-dorsal-pill, html.noche .lx-badge { border-color: rgba(255,255,255,.28); }
+html.noche .dor, html.noche .hi-t b i { box-shadow: 0 0 0 1px rgba(255,255,255,.28); }
+
+/* Campos */
+html.noche input, html.noche textarea, html.noche select, html.noche .ed-mom input, html.noche .af-obs-area {
+  background: var(--n-bg); color: var(--n-txt); border-color: var(--n-borde-f);
+}
+html.noche input::placeholder, html.noche textarea::placeholder { color: #6e7681; }
+html.noche input:focus, html.noche textarea:focus, html.noche select:focus { border-color: #d0697b; box-shadow: 0 0 0 3px rgba(208,105,123,.3); }
+html.noche option { background: var(--n-card); color: var(--n-txt); }
+html.noche input[type=checkbox], html.noche input[type=radio] { accent-color: #d0697b; }
+
+/* Ventanas */
+html.noche .dg { background: var(--n-card); color: var(--n-txt); border: 1px solid var(--n-borde); }
+html.noche .dg p { color: var(--n-txt2); }
+html.noche .dg button { background: var(--n-sub); color: var(--n-txt); border-color: var(--n-borde-f); }
+html.noche .dg button.no { background: var(--n-card); }
+html.noche .dg button.fin, html.noche #ask-ok { background: #047857; border-color: #047857; color: #fff; }
+html.noche #ask-ok.peligro { background: #b91c1c; border-color: #b91c1c; }
+
+/* Botones generales */
+html.noche .lx-btn.ghost { background: var(--n-sub); color: var(--n-txt2); border-color: var(--n-borde-f); }
+html.noche .lx-btn.ghost:hover { background: var(--n-hover); }
+html.noche .lx-btn.warn { background: #3a2a0c; color: #fcd34d; border-color: #b7791f; }
+html.noche .lx-btn.danger { background: var(--n-card); color: var(--n-rojo); border-color: #7f2d2d; }
+html.noche .lx-btn.stop { background: #3b1518; color: #fca5a5; border-color: #a33a3a; }
+
+/* ===== Equipos ===== */
+html.noche .tp-card { background: var(--n-card); border-color: var(--n-borde); box-shadow: none; }
+/* Tarjeta de cada equipo: se mantiene la franja superior con su color */
+html.noche #v-prep .col {
+  background: var(--n-card) !important; color: var(--n-txt) !important; box-shadow: none !important;
+  border-color: var(--n-borde) !important; border-top-color: var(--c) !important;
+}
+html.noche .tp-field { color: var(--n-mute); }
+html.noche .tp-listhead { color: var(--n-txt2); }
+html.noche .tp-row button { background: var(--n-card); border-color: var(--n-borde); color: var(--n-rojo); }
+html.noche .tp-row .tp-tit { color: #4b5563; }
+html.noche .tp-row .tp-tit.on { background: #3a2a0c; border-color: #b7791f; color: var(--n-ambar); }
+html.noche #v-prep .tp-add { background: var(--n-sub); border-color: var(--n-borde-f); color: var(--n-txt2); }
+html.noche #v-prep .tp-prueba { background: #3a2a0c; color: #fcd34d; border-color: #b7791f; }
+html.noche .tp-err { background: #3b1518; border-color: #a33a3a; color: #fca5a5; }
+html.noche .tp-empty { color: var(--n-mute); }
+
+/* ===== Partido ===== */
+html.noche .suelo { fill: #c9a06c; }
+html.noche .ac, html.noche .ac:hover { background: var(--n-card); color: var(--n-txt); border-color: var(--n-borde); }
+html.noche .ac.falta, html.noche .ac.falta:hover { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+html.noche .ac.tl, html.noche .ac.tl:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html.noche .ac.act { box-shadow: 0 0 0 4px var(--n-txt); }
+html.noche .jg, html.noche .jg:hover { background: var(--n-card); color: var(--n-txt); border-color: var(--n-borde-f); }
+html.noche .jg-f i { border-color: var(--n-borde-f); }
+html.noche .jg-nom small { color: var(--n-rojo); }
+html.noche .jg-p { color: var(--n-marca); }
+html.noche .jg.warn, html.noche .jg.warn:hover { background: #3a2a0c; border-color: #d97706; }
+html.noche .jg.out, html.noche .jg.out:hover { background: #3b1518; border-color: #ef4444; }
+html.noche .elige { border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgba(96,165,250,.4) !important; }
+html.noche .sel { border-color: var(--n-txt) !important; box-shadow: 0 0 0 3px rgba(230,237,243,.35) !important; }
+html.noche .qt-pie button { background: var(--n-card); color: var(--n-txt2); border-color: var(--n-borde-f); }
+html.noche .mx-tm i.used { background: #4b5563; }
+
+/* Pasos encima de la pista */
+html.noche .paso { background: var(--n-card); color: var(--n-txt); border-color: #3b82f6; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+html.noche .pn-x, html.noche .pn-x:hover { background: var(--n-sub); color: var(--n-txt2); border-color: var(--n-borde-f); }
+html.noche .pn-v, html.noche .pn-v:hover { background: #142443; color: #93c5fd; border-color: #3b5fa8; }
+html.noche .pn-b { background: var(--n-sub); color: var(--n-txt); border-color: var(--n-borde-f); }
+html.noche .pn-b.on { box-shadow: 0 0 0 4px var(--n-txt); }
+html.noche .pn-g small, html.noche .pn-tl small { color: var(--n-mute); }
+html.noche .pn-nums button { background: var(--n-card); color: var(--n-txt2); border-color: var(--n-borde-f); }
+html.noche .pn-nums button.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html.noche .banq .pn-b small, html.noche .pn-guia { color: var(--n-mute); }
+
+/* ===== Registro de jugadas ===== */
+html.noche #log button.borra { background: var(--n-card); color: var(--n-rojo); border-color: #7f2d2d; }
+html.noche #log button.tiros { background: #3a2a0c; border-color: #b7791f; color: #fcd34d; }
+html.noche .log-cab h3 small, html.noche .log-h, html.noche .ed section > small { color: var(--n-mute); }
+html.noche .log-h b { color: var(--n-txt); }
+html.noche .log-aviso { background: #0f2f24; color: #6ee7b7; border-color: #1f7a5a; }
+html.noche .log-aviso.mal { background: #3b1518; color: #fca5a5; border-color: #a33a3a; }
+html.noche .log-f { background: var(--n-sub); border-color: var(--n-borde); border-left-color: var(--c); }
+html.noche .log-f > i.bien { color: var(--n-verde); }
+html.noche .log-f > i.mal { color: var(--n-rojo); }
+html.noche .log-t > span { color: var(--n-txt2); }
+html.noche .log-m { color: var(--n-marca); }
+
+/* ===== Historial ===== */
+html.noche .hi { background: var(--n-card); border-color: var(--n-borde); }
+html.noche .hi.aqui { border-color: #3b82f6; }
+html.noche #hist-ultima, html.noche .hi-t small { color: var(--n-mute); }
+html.noche #hist-ultima.mal { color: var(--n-rojo); }
+html.noche .hi-t small.viv { color: var(--n-ambar); }
+html.noche .hi-t small.cer { color: var(--n-verde); }
+html.noche .hi-m { color: var(--n-marca); }
+html.noche .hi-b button { background: var(--n-sub); color: var(--n-txt); border-color: var(--n-borde-f); }
+html.noche .hi-b .ok, html.noche .hi-b .ok:hover { background: #047857; border-color: #047857; color: #fff; }
+html.noche .hi-b .borra, html.noche .hi-b .borra:hover { background: var(--n-card); color: var(--n-rojo); border-color: #7f2d2d; }
+
+/* ===== Acta final ===== */
+html.noche .af-bar, html.noche .af-card, html.noche .af-boxscore-card { background: var(--n-card); border-color: var(--n-borde); box-shadow: none; }
+html.noche .af-head-banner { border-top-color: #9b2c3c; }
+html.noche .af-boxscore-card { border-top-color: var(--tc, #9b2c3c); }
+html.noche .af-status.locked { background: #0f2f24; color: #6ee7b7; border-color: #1f7a5a; }
+html.noche .af-status.open { background: #142443; color: #93c5fd; border-color: #3b5fa8; }
+html.noche .af-head-top { border-bottom-color: var(--n-borde); }
+html.noche .af-title, html.noche .af-fase, html.noche .af-obs-t, html.noche .af-big-score,
+html.noche .af-box-score, html.noche .af-pts-badge { color: var(--n-marca); }
+html.noche .af-meta-grid, html.noche .af-team-summary { color: var(--n-txt2); }
+html.noche .af-meta-item b, html.noche .af-team-summary b, html.noche .af-team-info .name, html.noche .af-box-team h3 { color: var(--n-txt); }
+html.noche .af-team-info .side, html.noche .af-mid-vs { color: var(--n-mute); }
+html.noche .af-table-wrap { border-color: var(--n-borde); }
+html.noche .af-prog-table { background: var(--n-card); }
+html.noche .af-prog-table th { background: var(--n-sub); color: var(--n-txt2); border-bottom-color: var(--n-borde-f); }
+html.noche .af-prog-table td { border-bottom-color: var(--n-borde); color: var(--n-txt); }
+html.noche .af-prog-table td.team-cell { color: var(--n-txt); }
+html.noche .af-prog-table tr.total-row td, html.noche .af-prog-table tr.af-fper td { background: var(--n-sub); }
+html.noche .af-prog-table tr.total-row td { color: var(--n-marca); }
+html.noche .af-player-table th { background: var(--n-sub); color: var(--n-mute); border-bottom-color: var(--n-borde-f); }
+html.noche .af-player-table td { border-bottom-color: #222a35; color: var(--n-txt2); }
+html.noche .af-player-table td.td-name { color: var(--n-txt); }
+html.noche .af-player-table tr:hover td { background: var(--n-sub); }
+html.noche .af-foul-dot { background: var(--n-sub); border-color: var(--n-borde-f); color: var(--n-mute); }
+html.noche .af-foul-dot.f-p { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+html.noche .af-foul-dot.f-t { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+html.noche .af-foul-dot.f-u { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+html.noche .af-foul-dot.f-d { background: #7f1d1d; border-color: #b91c1c; color: #fff; }
+html.noche .af-team-summary { background: var(--n-sub); border-color: var(--n-borde); }
+}
